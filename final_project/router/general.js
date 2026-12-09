@@ -49,6 +49,13 @@ public_users.get('/isbn/:isbn',function (req, res) {
 public_users.get('/author/:author',function (req, res) {
  // Extract the author parameter from the request URL
     const author = req.params.author;
+
+
+    // Check if title is missing or only contains spaces
+    if (!author || author.trim() === "") {
+        return res.status(400).json({ message: "Author parameter is empty. Please provide a book author." });
+    }
+
     // Filter the books array to find books whose author matches the extracted author parameter
     let filtered_books = Object.values(books).filter((book) => book.author === author);
     // Send the filtered_books array as the response to the client
@@ -62,9 +69,25 @@ public_users.get('/author/:author',function (req, res) {
 
 // Get all books based on title
 public_users.get('/title/:title',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
-});
+   // Extract the title parameter from the request URL
+   const title = req.params.title;
+
+
+    // Check if title is missing or only contains spaces
+    if (!title || title.trim() === "") {
+        return res.status(400).json({ message: "Title parameter is empty. Please provide a book title." });
+    }
+
+
+   // Filter the books array to find books whose title matches the extracted author parameter
+   let filtered_books = Object.values(books).filter((book) => book.title === title);
+   // Send the filtered_books array as the response to the client
+   if(filtered_books.length === 0){
+       res.status(404).json({ message: "There are not books for your title."})
+   }else{
+       res.status(200).json(filtered_books);
+   }
+   });
 
 //  Get book review
 public_users.get('/review/:isbn',function (req, res) {
