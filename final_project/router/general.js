@@ -31,9 +31,19 @@ public_users.get('/',function (req, res) {
 
 // Get book details based on ISBN
 public_users.get('/isbn/:isbn',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
- });
+     // Retrieve the isbn parameter from the request URL and send the corresponding book's details
+    const isbn = req.params.isbn;
+    const isAvailable = (isbn in books);
+    if (isAvailable)
+    {
+         res.send(books[isbn]); 
+    }
+    else {
+        res.send("Your ISBN is not found");
+    }
+   
+
+});
   
 // Get book details based on author
 public_users.get('/author/:author',function (req, res) {
