@@ -36,10 +36,10 @@ public_users.get('/isbn/:isbn',function (req, res) {
     const isAvailable = (isbn in books);
     if (isAvailable)
     {
-         res.send(books[isbn]); 
+         res.status(200).json(books[isbn]); 
     }
     else {
-        res.send("Your ISBN is not found");
+        res.status(404).json("Your ISBN is not found");
     }
    
 
@@ -47,8 +47,17 @@ public_users.get('/isbn/:isbn',function (req, res) {
   
 // Get book details based on author
 public_users.get('/author/:author',function (req, res) {
-  //Write your code here
-  return res.status(300).json({message: "Yet to be implemented"});
+ // Extract the author parameter from the request URL
+    const author = req.params.author;
+    // Filter the books array to find books whose author matches the extracted author parameter
+    let filtered_books = Object.values(books).filter((book) => book.author === author);
+    // Send the filtered_books array as the response to the client
+    if(filtered_books.length === 0){
+        res.status(404).json({ message: "There are not books for your author."})
+    }else{
+        res.status(200).json(filtered_books);
+    }
+      
 });
 
 // Get all books based on title
