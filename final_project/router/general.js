@@ -46,19 +46,23 @@ public_users.get('/', async function (req, res) {
 });
 
 // Get book details based on ISBN
-public_users.get('/isbn/:isbn',function (req, res) {
-     // Retrieve the isbn parameter from the request URL and send the corresponding book's details
+public_users.get('/isbn/:isbn', async function (req, res) {
     const isbn = req.params.isbn;
-    const isAvailable = (isbn in books);
-    if (isAvailable)
-    {
-         res.status(200).json(books[isbn]); 
-    }
-    else {
-        res.status(404).json({"message":"Your ISBN is not found"});
-    }
-   
 
+    try {
+        // Fetch all books from the root endpoint using Axios
+        const response = await axios.get('http://localhost:5000/');
+        const allBooks = response.data;
+
+        if (isbn in allBooks) {
+            return res.status(200).json(allBooks[isbn]);
+        } else {
+            return res.status(404).json({ message: "Your ISBN is not found" });
+        }
+    } catch (error) {
+        return res.status(500).json({ message: "Error retrieving book details", error: error.message });
+    }
+    
 });
   
 // Get book details based on author
