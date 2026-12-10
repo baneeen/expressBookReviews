@@ -66,25 +66,25 @@ public_users.get('/isbn/:isbn', async function (req, res) {
 });
   
 // Get book details based on author
-public_users.get('/author/:author',function (req, res) {
- // Extract the author parameter from the request URL
+public_users.get('/author/:author', async function (req, res) {
     const author = req.params.author;
 
+    try {
+        // Fetch all books from the root endpoint using Axios
+        const response = await axios.get('http://localhost:5000/');
+        const allBooks = response.data;
 
-    // Check if title is missing or only contains spaces
-    if (!author || author.trim() === "") {
-        return res.status(400).json({ message: "Author parameter is empty. Please provide a book author." });
-    }
+        // Convert the books object values into an array and filter by author
+        const filtered_books = Object.values(allBooks).filter((book) => book.author === author);
 
-    // Filter the books array to find books whose author matches the extracted author parameter
-    let filtered_books = Object.values(books).filter((book) => book.author === author);
-    // Send the filtered_books array as the response to the client
-    if(filtered_books.length === 0){
-        res.status(404).json({ message: "There are not books for your author."})
-    }else{
-        res.status(200).json(filtered_books);
+        if (filtered_books.length === 0) {
+            return res.status(404).json({ message: "There are no books for your author." });
+        } else {
+            return res.status(200).json(filtered_books);
+        }
+    } catch (error) {
+        return res.status(500).json({ message: "Error retrieving books by author", error: error.message });
     }
-      
 });
 
 // Get all books based on title
